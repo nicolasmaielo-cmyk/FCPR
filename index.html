@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BIO-ENGINE PRO v6.5.6 | Elite Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --p: #00ffa3; --bg: #000; --card: #111; --danger: #ff2d55; --sec: #007aff; --text: #fff; --border: #222; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding-bottom: 50px; }
+        .header { padding: 20px; background: #0a0a0a; border-bottom: 1px solid var(--border); }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        #active-user { font-size: 10px; color: var(--p); text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+        .bt-status-btn { background: rgba(0, 122, 255, 0.1); border: 1px solid var(--sec); color: var(--sec); padding: 8px 15px; border-radius: 20px; font-size: 10px; font-weight: 800; cursor: pointer; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+        .user-nav { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; min-height: 80px; }
+        .user-tab { min-width: 70px; text-align: center; opacity: 0.4; }
+        .user-tab.active { opacity: 1; border-bottom: 2px solid var(--p); }
+        .u-avatar { width: 45px; height: 45px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-weight: 800; font-family: 'Orbitron'; border: 1px solid var(--border); }
+        .hr-display { background: var(--card); border-radius: 20px; padding: 20px; text-align: center; border: 1px solid var(--border); margin-bottom: 20px; }
+        .zones { display: flex; gap: 4px; margin-top: 15px; }
+        .z-box { flex: 1; height: 6px; background: #222; border-radius: 3px; transition: 0.3s; }
+        .ex-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
+        .ex-btn { background: #1a1a1a; border: 1px solid var(--border); color: #666; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 10px; text-align: left; }
+        .ex-btn.active { border-color: var(--p); color: var(--p); background: #001a10; }
+        .ex-btn.has-data { border-color: var(--sec); color: var(--sec); }
+        input { background: #000; border: 1px solid #333; color: #fff; padding: 12px; border-radius: 12px; text-align: center; font-family: 'Orbitron'; width: 100%; }
+        .label-ex { background: transparent; border: none; border-bottom: 2px solid var(--p); color: var(--text); font-family: 'Orbitron'; font-size: 16px; width: 100%; padding: 10px 0; margin-bottom: 15px; }
+        .btn-main { background: var(--p); color: #000; border: none; padding: 18px; border-radius: 15px; width: 100%; font-weight: 900; text-transform: uppercase; cursor: pointer; font-family: 'Inter'; }
+        #feedback-box { font-size: 11px; line-height: 1.6; color: #aaa; margin-top: 15px; border-top: 1px solid #222; padding-top: 15px; text-align: center; font-weight: 600; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: var(--card); border-radius: 25px; padding: 20px; border: 1px solid var(--border); margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-top">
+            <div style="font-family:'Orbitron'; font-size: 14px; letter-spacing: 2px;">BIO-ENGINE <span style="color:var(--p)">6.5.6</span></div>
+            <button id="bt-btn" class="bt-status-btn" onclick="BT.connect()"><span>🔵</span> CONECTAR</button>
+        </div>
+        <div id="active-user">CARREGANDO...</div>
+    </header>
+
+    <div class="container">
+        <div id="user-list" class="user-nav"></div>
+
+        <div id="sec-dash" class="section active">
+            <div class="hr-display">
+                <span style="font-size: 9px; color: #666; text-transform: uppercase; font-weight: 800;">Frequência Cardíaca</span>
+                <div id="hr-val" style="font-family:'Orbitron'; font-size: 55px; margin: 5px 0;">--</div>
+                <div id="hr-zone-text" style="font-size: 10px; font-weight: 800; color: var(--p);">AGUARDANDO...</div>
+                <div class="zones" id="zone-bar">
+                    <div class="z-box"></div><div class="z-box"></div><div class="z-box"></div><div class="z-box"></div><div class="z-box"></div>
+                </div>
+            </div>
+            <div class="card">
+                <canvas id="mainChart"></canvas>
+                <div id="feedback-box">Analise seus dados aqui.</div>
+            </div>
+            <button class="btn-main" onclick="startWorkout()">Iniciar Treino</button>
+        </div>
+
+        <div id="sec-treino" class="section">
+            <div class="card">
+                <div id="ex-tabs-grid" class="ex-tabs"></div>
+                <div id="ex-editor" style="display: none;">
+                    <input type="text" id="current-ex-name" class="label-ex" readonly>
+                    <div style="display:flex; justify-content:space-between; margin-bottom: 10px;">
+                        <span style="font-size: 10px; color: var(--p); font-weight: 800;">SÉRIES:</span>
+                        <span id="set-count" style="font-family:'Orbitron'; color: var(--p);">0/4</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; margin-bottom:15px;">
+                        <input type="number" id="in-w" placeholder="KG" inputmode="decimal">
+                        <input type="number" id="in-r" placeholder="REP" inputmode="numeric">
+                        <input type="number" id="in-rpe" placeholder="RPE" value="8" inputmode="numeric">
+                    </div>
+                    <button class="btn-main" onclick="Session.addSet()">Registrar Série</button>
+                </div>
+            </div>
+            <button class="btn-main" style="background:var(--danger); color:#fff; margin-top:10px;" onclick="Session.finish()">Finalizar Treino</button>
+        </div>
+    </div>
+
+<script>
+const BT = {
+    connected: false,
+    async connect() {
+        try {
+            const device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+            const server = await device.gatt.connect();
+            const service = await server.getPrimaryService('heart_rate');
+            const char = await service.getCharacteristic('heart_rate_measurement');
+            await char.startNotifications();
+            char.addEventListener('characteristicvaluechanged', (e) => {
+                Engine.bpm = e.target.value.getUint8(1); UI.updateHR();
+            });
+            this.connected = true; document.getElementById('bt-btn').innerHTML = "🟢 ATIVO";
+        } catch(e) { console.warn("Modo Simulação."); }
+    }
+};
+
+const CRM = {
+    db: { activeIdx: 0, alunos: [] },
+    load() {
+        const data = localStorage.getItem('bio65_db');
+        if(data) this.db = JSON.parse(data);
+        else {
+            this.db = { activeIdx: 0, alunos: Array.from({length: 5}, (_, i) => ({ 
+                nome: `Aluno ${i+1}`, treinos: [], 
+                exNames: ["Supino", "Agachamento", "Leg Press", "Remada", "Desenvolv.", "Rosca", "Tríceps", "Lateral"] 
+            })) };
+        }
+    },
+    save() { localStorage.setItem('bio65_db', JSON.stringify(this.db)); },
+    switchUser(i) { this.db.activeIdx = i; this.save(); location.reload(); }
+};
+
+const Engine = { bpm: 72, getZone() {
+    if(this.bpm < 120) return {n: 1, c: '#8e8e93', t: 'Z1 - RECUPERAÇÃO'};
+    if(this.bpm < 140) return {n: 2, c: '#007aff', t: 'Z2 - AERÓBICO'};
+    if(this.bpm < 160) return {n: 3, c: '#00ffa3', t: 'Z3 - IDEAL'};
+    if(this.bpm < 180) return {n: 4, c: '#ff9f0a', t: 'Z4 - LIMIAR'};
+    return {n: 5, c: '#ff2d55', t: 'Z5 - MÁXIMO'};
+}};
+
+const Baseline = {
+    get(exNome) {
+        try {
+            const aluno = CRM.db.alunos[CRM.db.activeIdx];
+            const loads = aluno.treinos
+                .flatMap(t => (t.exercicios || []))
+                .filter(ex => ex.sets && ex.sets.some(s => s.nome === exNome))
+                .flatMap(ex => ex.sets.map(s => s.w * s.r));
+            return (loads.length < 3) ? 100 : (loads.reduce((a,b)=>a+b,0) / loads.length);
+        } catch(e) { return 100; }
+    }
+};
+
+const Session = {
+    currentEx: null,
+    data: Array.from({length: 8}, () => ({ sets: [] })),
+    selectEx(i) {
+        this.currentEx = i;
+        document.querySelectorAll('.ex-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`btn-ex-${i}`)?.classList.add('active');
+        document.getElementById('ex-editor').style.display = 'block';
+        const nome = CRM.db.alunos[CRM.db.activeIdx].exNames[i];
+        document.getElementById('current-ex-name').value = nome;
+        this.updateSetDisplay();
+        UI.renderExerciseChart(nome);
+    },
+    addSet() {
+        const w = parseFloat(document.getElementById('in-w').value);
+        const r = parseInt(document.getElementById('in-r').value);
+        const rpe = parseInt(document.getElementById('in-rpe').value);
+        if(isNaN(w) || isNaN(r) || w <= 0 || r <= 0) return;
+        this.data[this.currentEx].sets.push({ w, r, rpe, hr: Engine.bpm, nome: CRM.db.alunos[CRM.db.activeIdx].exNames[this.currentEx] });
+        document.getElementById(`btn-ex-${this.currentEx}`).classList.add('has-data');
+        this.updateSetDisplay();
+    },
+    updateSetDisplay() { document.getElementById('set-count').innerText = `${this.data[this.currentEx].sets.length}/4`; },
+    finish() {
+        const aluno = CRM.db.alunos[CRM.db.activeIdx];
+        let totalVol = 0, count = 0, maxW = 0, fadigaAcum = 0;
+        this.data.forEach(ex => {
+            ex.sets.forEach(s => {
+                const carga = s.w * s.r;
+                const base = Baseline.get(s.nome);
+                const fatSet = (s.rpe * 4) + ((carga / base) * 20) + (s.hr / 10);
+                fadigaAcum = (fadigaAcum * 0.8) + (fatSet * 0.2);
+                totalVol += carga; count++;
+                if(s.w > maxW) maxW = s.w;
+            });
+        });
+        if(count === 0) return;
+        aluno.treinos.push({ data: new Date().toLocaleDateString('pt-BR'), volume: totalVol, cargaMax: maxW, fadiga: Math.round(fadigaAcum), exercicios: JSON.parse(JSON.stringify(this.data)) });
+        CRM.save();
+        UI.tab('sec-dash');
+        UI.renderChart();
+    }
+};
+
+const UI = {
+    tab(id) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); },
+    init() { CRM.load(); this.renderUsers(); this.renderExTabs(); this.renderChart(); },
+    renderUsers() {
+        const list = document.getElementById('user-list');
+        list.innerHTML = CRM.db.alunos.map((u, i) => `<div class="user-tab ${CRM.db.activeIdx === i ? 'active' : ''}" onclick="CRM.switchUser(${i})"><div class="u-avatar">${u.nome.charAt(0)}</div><div style="font-size:9px; font-weight:800;">${u.nome.split(' ')[0]}</div></div>`).join('');
+        document.getElementById("active-user").innerText = `Monitorando: ${CRM.db.alunos[CRM.db.activeIdx].nome}`;
+    },
+    renderExTabs() {
+        const grid = document.getElementById('ex-tabs-grid');
+        grid.innerHTML = CRM.db.alunos[CRM.db.activeIdx].exNames.map((n, i) => `<button class="ex-btn" id="btn-ex-${i}" onclick="Session.selectEx(${i})">${n}</button>`).join('');
+    },
+    updateHR() {
+        const z = Engine.getZone();
+        const val = document.getElementById('hr-val');
+        val.innerText = Engine.bpm; val.style.color = z.c;
+        document.getElementById('hr-zone-text').innerText = z.t;
+        document.getElementById('hr-zone-text').style.color = z.c;
+        document.querySelectorAll('.z-box').forEach((b, i) => b.style.background = (i < z.n) ? z.c : '#222');
+        
+        // MICRO-FEEDBACK REAL TIME
+        let micro = Engine.bpm < 120 ? "🔵 Baixa intensidade" : Engine.bpm < 150 ? "🟢 Zona ideal" : Engine.bpm < 170 ? "🟠 Alta intensidade" : "🔴 Muito intenso";
+        document.getElementById("feedback-box").innerHTML = micro;
+    },
+    renderExerciseChart(nome) {
+        const aluno = CRM.db.alunos[CRM.db.activeIdx];
+        const dados = aluno.treinos.map(t => {
+            const ex = (t.exercicios || []).find(e => e.sets && e.sets.some(s => s.nome === nome));
+            return ex ? Math.max(...ex.sets.map(s => s.w)) : null;
+        }).filter(v => v !== null);
+        if(!dados.length) return;
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        if(window.myChart) window.myChart.destroy();
+        window.myChart = new Chart(ctx, { type: 'line', data: { labels: dados.map((_, i) => i+1), datasets: [{ label: nome, data: dados, borderColor: "#00ffa3", fill: true, tension: 0.4, backgroundColor: "rgba(0,255,163,0.05)" }] }, options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } } });
+    },
+    renderChart() {
+        const aluno = CRM.db.alunos[CRM.db.activeIdx];
+        if(!aluno.treinos.length) return;
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        if(window.myChart) window.myChart.destroy();
+        window.myChart = new Chart(ctx, { type: 'line', data: { labels: aluno.treinos.map(t => t.data.split('/')[0]), datasets: [ { label: "Carga", data: aluno.treinos.map(t => t.cargaMax), borderColor: "#00ffa3", tension: 0.4, yAxisID: 'y1' }, { label: "Fadiga", data: aluno.treinos.map(t => t.fadiga), borderColor: "#ff2d55", tension: 0.4, yAxisID: 'y2' }, { label: "Volume", data: aluno.treinos.map(t => t.volume), borderColor: "#007aff", tension: 0.4, yAxisID: 'y3' } ] }, options: { plugins: { legend: { display: false } }, scales: { y1:{display:false}, y2:{display:false}, y3:{display:false}, x:{grid:{display:false}} } } });
+
+        const cargas = aluno.treinos.map(t => t.cargaMax);
+        const fadigas = aluno.treinos.map(t => t.fadiga);
+        const hoje = new Date();
+        const treinosSemana = aluno.treinos.filter(t => { 
+            const d = t.data.split('/'); 
+            const tDate = new Date(`${d[2]}-${d[1]}-${d[0]}`);
+            return (hoje - tDate) <= (7 * 24 * 60 * 60 * 1000); 
+        }).length;
+
+        let msg = "📊 Consolidando base...";
+        if(cargas.length >= 4) {
+            const base = cargas.slice(0,3).reduce((a,b)=>a+b,0)/3;
+            const atual = cargas.slice(-3).reduce((a,b)=>a+b,0)/3;
+            const prog = ((atual - base) / (base || 1)) * 100;
+            const consistencia = Math.min(5, treinosSemana) * 10;
+            const fMedia = fadigas.reduce((a,b)=>a+b,0) / fadigas.length;
+            
+            let score = Math.round((prog * 0.4) + (consistencia) + ((100 - fMedia) * 0.3));
+            score = Math.max(0, Math.min(100, score));
+
+            let rec = (Engine.bpm > 170) ? "🛑 Reduzir intensidade (FC alta)" : (score >= 80) ? "🚀 Aumentar carga" : (score >= 60) ? "✔️ Manter treino" : "⚠️ Ajustar treino / recuperação";
+            
+            msg = `🏆 Score: ${score}/100 | 🤖 Coach: ${rec}<br>📅 Treinos na semana: ${treinosSemana} | Evolução: ${Math.round(prog)}%`;
+        }
+        document.getElementById("feedback-box").innerHTML = msg;
+    }
+};
+
+function startWorkout() { Session.data = Array.from({length: 8}, () => ({ sets: [] })); UI.tab('sec-treino'); setTimeout(() => Session.selectEx(0), 100); }
+UI.init();
+setInterval(() => { if(!BT.connected) { Engine.bpm = 70 + Math.floor(Math.random()*20); UI.updateHR(); } }, 2000);
+</script>
+</body>
+</html>
